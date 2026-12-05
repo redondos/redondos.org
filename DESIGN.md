@@ -141,7 +141,7 @@ screens and arrive one after another in the opening.
 | Opening | Grains are released left to right, line by line, and are pulled into the letters along the field | the name is whole about 2.5 s after the font loads |
 | Reveal | The three clauses rise 0.4em and fade in, then the address | 0.9, 1.25, 1.6 and 2.1 s after the font loads; 800 ms each, `cubic-bezier(0.16, 1, 0.3, 1)` |
 | At rest | Each grain shimmers within about a pixel of its place; 4% of the grains never settle and drift around the name as dust | continuous |
-| Pointer or finger | Grains near a moving pointer are pushed aside and dragged along, in proportion to its speed; they wander on the field and drift home | whole again in about 2 s |
+| Pointer or finger | Grains near a moving pointer are pushed aside and dragged along, in proportion to its speed; they wander on the field and drift home | whole again in about 3 s |
 | Click or tap | One radial shove where it lands. Pressing the address does not shove | same |
 | Hue | See Colour | 12 minutes a turn |
 
