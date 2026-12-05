@@ -1,0 +1,20 @@
+{
+  "name": "redondos.org",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "og": "bun run build && bun scripts/capture.ts og",
+    "icons": "bun run build && bun scripts/capture.ts icons",
+    "shots": "bun run build && bun scripts/capture.ts shots"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "wrangler": "4.170.0"
+  }
+}

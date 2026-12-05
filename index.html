@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Angelo Olivera</title>
+    <meta name="description" content="Angelo Olivera builds things, breaks things, writes the post-mortem." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090a0e" />
+    <link rel="canonical" href="https://redondos.org/" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://redondos.org/" />
+    <meta property="og:title" content="Angelo Olivera" />
+    <meta property="og:description" content="builds things, breaks things, writes the post-mortem" />
+    <meta property="og:image" content="https://redondos.org/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The name Angelo Olivera drawn in fine grains of light on a dark background" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href="/src/fonts/jetbrains-mono-latin-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/jetbrains-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script>
+      // Hide the text the particle piece will draw or reveal, before first paint.
+      // If the piece never reports a state, the text comes back on its own.
+      (function (root) {
+        var query = window.location.search;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var still = /[?&]still\b/.test(query) || (reduced && !/[?&]motion\b/.test(query));
+        if (!("WebGL2RenderingContext" in window) || still) return;
+        root.classList.add("js");
+        window.setTimeout(function () {
+          if (!root.hasAttribute("data-state")) root.classList.remove("js");
+        }, 5000);
+      })(document.documentElement);
+    </script>
+
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <canvas id="piece" aria-hidden="true"></canvas>
+    <main>
+      <section class="card">
+        <h1 class="name"><span>Angelo</span> <span>Olivera</span></h1>
+        <p class="tagline">
+          <span style="--step: 0">builds things,</span>
+          <span style="--step: 1">breaks things,</span>
+          <span style="--step: 2">writes the post-mortem</span>
+        </p>
+        <ul class="links">
+          <li style="--step: 3.4">
+            <a class="email" href="mailto:angelo@redondos.org">angelo@redondos.org</a>
+            <span class="copied" role="status"></span>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

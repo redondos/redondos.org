@@ -5,8 +5,8 @@ Working rules for anyone (person or agent) changing this repository.
 ## Overview
 
 Source for <https://redondos.org>: a dark, minimal, one-screen personal site
-with a hand-written WebGL2 particle piece. Static build, deployed by
-Cloudflare Pages from `main`.
+with a hand-written WebGL2 particle piece. Static build, deployed to
+Cloudflare Workers from `main`.
 
 ## Worktree per task
 
@@ -25,7 +25,7 @@ Never commit to or remove a worktree you did not create.
 ## `main` and pull requests
 
 - **Never push or force-push to `main`.** Every change goes through a PR, including one-line fixes and docs.
-- **A merge is a deploy.** Cloudflare Pages publishes whatever lands on `main`.
+- **A merge is a deploy.** A GitHub Actions workflow publishes whatever lands on `main` to Cloudflare.
 - **Only the owner merges.** PRs are squash-merged, so the PR title becomes the commit subject on `main`.
 - PR bodies follow `.github/PULL_REQUEST_TEMPLATE.md`: Why, What changed, How to verify, Risks, Refs.
 - Attach screenshots for any visual change (desktop and phone width).
