@@ -71,8 +71,9 @@ body {
   pointer-events: none;
 }
 
+/* Hidden, not removed: the piece must still be able to measure the canvas when a lost context returns. */
 [data-state="text"] #piece {
-  display: none;
+  visibility: hidden;
 }
 
 main {

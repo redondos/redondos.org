@@ -50,7 +50,7 @@ export function createPiece(spec: PieceSpec): Piece {
     statics[index * 4 + 3] = random();
   }
 
-  const governor = createGovernor(Math.min(window.devicePixelRatio || 1, MAX_SCALE));
+  const governor = createGovernor(MAX_SCALE);
   let particles = createParticles(gl);
   let surface = createSurface(gl);
   particles.setHomes(statics);
@@ -60,7 +60,6 @@ export function createPiece(spec: PieceSpec): Piece {
   let announced: PieceState | undefined;
   let rect = canvas.getBoundingClientRect();
   let scale = 1;
-  let ratio = 0;
   let count = FEWEST;
   let homed = 0;
   let layout: NameLayout | undefined;
@@ -86,8 +85,7 @@ export function createPiece(spec: PieceSpec): Piece {
     const next = canvas.getBoundingClientRect();
     if (next.width === 0 || next.height === 0) return;
     rect = next;
-    ratio = window.devicePixelRatio || 1;
-    scale = Math.min(ratio, governor.budget.scale);
+    scale = Math.min(window.devicePixelRatio || 1, governor.budget.scale);
     const pixelWidth = Math.round(rect.width * scale);
     const pixelHeight = Math.round(rect.height * scale);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -139,7 +137,10 @@ export function createPiece(spec: PieceSpec): Piece {
     });
   };
 
-  const rest = (): void => particles.seed(restingState(statics));
+  // The opening cloud, which is also where particles that have no home yet wait.
+  const cloud = (): Float32Array =>
+    cloudState(MOST, { box: layout?.box ?? rect, reach: CLOUD_UNITS * (layout?.unit ?? 0), random });
+  const rest = (): void => particles.seed(restingState(statics, homed, cloud()));
 
   const stop = (): void => {
     window.cancelAnimationFrame(frameId);
@@ -166,6 +167,7 @@ export function createPiece(spec: PieceSpec): Piece {
 
   const drawStill = (): void =>
     guarded(() => {
+      if (lost) return;
       place();
       if (homed === 0) return;
       rest();
@@ -191,7 +193,7 @@ export function createPiece(spec: PieceSpec): Piece {
   const tick = (now: number): void => {
     const elapsed = now - last;
     last = now;
-    if (governor.feed(elapsed) || ratio !== (window.devicePixelRatio || 1)) fit();
+    if (governor.feed(elapsed)) fit();
     if (governor.hopeless) {
       setStill(true);
       return;
@@ -230,14 +232,18 @@ export function createPiece(spec: PieceSpec): Piece {
     guarded(() => tick(now));
   };
 
-
   const resized = (): void => {
     stale = true;
-    if (still && !lost) drawStill();
+    if (still) drawStill();
   };
   const observer = new ResizeObserver(resized);
-  observer.observe(canvas);
-  observer.observe(name);
+  for (const element of [canvas, name]) observer.observe(element);
+  // A move to a display with another pixel ratio changes no size, so no observer fires.
+  const watchRatio = (): void => {
+    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", () => (resized(), watchRatio()), { once: true });
+  };
+  watchRatio();
 
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
@@ -256,7 +262,6 @@ export function createPiece(spec: PieceSpec): Piece {
       canvas.width = 0;
       motionState = "live";
       settledAt = clock - SETTLED_LONG_AGO;
-      announce(still ? "still" : "live");
       rest();
       resized();
       start();
@@ -265,8 +270,7 @@ export function createPiece(spec: PieceSpec): Piece {
 
   place();
   if (!still) {
-    const box = layout?.box ?? { x: 0, y: 0, width: rect.width, height: rect.height };
-    particles.seed(cloudState(MOST, { box, reach: CLOUD_UNITS * (layout?.unit ?? 0), random }));
+    particles.seed(cloud());
     start();
   }
   void fontSettled(name, FONT_WAIT_MS).then(() => {
