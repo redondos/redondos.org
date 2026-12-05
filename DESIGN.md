@@ -98,6 +98,9 @@ Layout: card - one region centred on both axes of the viewport -> super-center (
 piece reads the position of each of its letters from the browser and samples
 the letter shapes at exactly those places. Size, wrapping and position are
 therefore decided by CSS alone, and a resize needs no layout code in the piece.
+For the same reason the piece does not start until the stylesheet has been
+applied: the built page loads the script first, and a piece that measured an
+unstyled page would gather its grains in the wrong place.
 
 ## 5. Components
 
