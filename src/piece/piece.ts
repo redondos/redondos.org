@@ -1,0 +1,278 @@
+import { hueAt, oklchToSrgb, toCss } from "./color";
+import { fontSettled } from "./fonts";
+import { PieceError } from "./gl";
+import { sampleHomes } from "./glyphs";
+import { createGovernor } from "./governor";
+import { measureName, type NameLayout } from "./layout";
+import { exposure, GRAIN_PX, TRAIL_SECONDS } from "./look";
+import { createParticles } from "./particles";
+import { trackPointer } from "./pointer";
+import { seeded } from "./rng";
+import { cloudState, restingState } from "./seeds";
+import { createSurface } from "./surface";
+
+export { PieceError } from "./gl";
+
+export type PieceState = "intro" | "live" | "still" | "text";
+
+export type PieceSpec = {
+  readonly canvas: HTMLCanvasElement;
+  readonly name: HTMLElement;
+  readonly still: boolean;
+  readonly onState: (state: PieceState) => void;
+};
+
+export type Piece = { setStill(still: boolean): void };
+
+const SEED = 20261205;
+const BACKGROUND = oklchToSrgb({ l: 0.145, c: 0.008, h: 265 });
+const ACCENT = { l: 0.88, c: 0.06 } as const;
+const MOST = 50_000;
+const FEWEST = 10_000;
+const FLOOR = 6000; // the governor never goes below this
+const VIEWPORT_PX_PER_PARTICLE = 26;
+const MAX_SCALE = 2;
+const MAX_STEP_SECONDS = 1 / 30;
+const FONT_WAIT_MS = 2500;
+const ACCENT_EVERY_SECONDS = 1;
+const SETTLED_LONG_AGO = 60;
+const CLOUD_UNITS = 4; // how far beyond the name the opening cloud of particles reaches
+
+export function createPiece(spec: PieceSpec): Piece {
+  const { canvas, name } = spec;
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
+  if (!gl) throw new PieceError("context", "WebGL2 is not available");
+
+  const random = seeded(SEED);
+  const statics = new Float32Array(MOST * 4);
+  for (let index = 0; index < MOST; index++) {
+    statics[index * 4 + 2] = random();
+    statics[index * 4 + 3] = random();
+  }
+
+  const governor = createGovernor(Math.min(window.devicePixelRatio || 1, MAX_SCALE));
+  let particles = createParticles(gl);
+  let surface = createSurface(gl);
+  particles.setHomes(statics);
+
+  let still = spec.still;
+  let motionState: "intro" | "live" = "intro";
+  let announced: PieceState | undefined;
+  let rect = canvas.getBoundingClientRect();
+  let scale = 1;
+  let ratio = 0;
+  let count = FEWEST;
+  let homed = 0;
+  let layout: NameLayout | undefined;
+  let inkArea = 1;
+  let fontReady = false;
+  let settledAt: number | undefined;
+  let clock = 0;
+  let last = 0;
+  let frameId = 0;
+  let accentAt = -Infinity;
+  let stale = false;
+  let lost = false;
+
+  const pointer = trackPointer(() => rect);
+
+  const announce = (state: PieceState): void => {
+    if (state === announced) return;
+    announced = state;
+    spec.onState(state);
+  };
+
+  const fit = (): void => {
+    const next = canvas.getBoundingClientRect();
+    if (next.width === 0 || next.height === 0) return;
+    rect = next;
+    ratio = window.devicePixelRatio || 1;
+    scale = Math.min(ratio, governor.budget.scale);
+    const pixelWidth = Math.round(rect.width * scale);
+    const pixelHeight = Math.round(rect.height * scale);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      surface.resize(pixelWidth, pixelHeight);
+    }
+    const wanted = Math.min(MOST, Math.max(FEWEST, (rect.width * rect.height) / VIEWPORT_PX_PER_PARTICLE));
+    count = Math.max(FLOOR, Math.round(wanted * governor.budget.share));
+    // Fewer particles keep their homes (any prefix of the sample is even); more need new ones.
+    if (homed > 0 && count > homed) stale = true;
+  };
+
+  const place = (): void => {
+    fit();
+    layout = measureName(name, rect);
+    if (!layout) return;
+    if (homed === 0) inkArea = 2.3 * layout.unit ** 2;
+    if (!fontReady) return;
+    const homes = sampleHomes(layout, count, seeded(SEED));
+    if (!homes) return;
+    for (let index = 0; index < count; index++) {
+      statics[index * 4] = homes.points[index * 2] ?? 0;
+      statics[index * 4 + 1] = homes.points[index * 2 + 1] ?? 0;
+    }
+    particles.setHomes(statics);
+    inkArea = homes.area;
+    homed = count;
+  };
+
+  const paint = (keep: number, dt: number): void => {
+    if (!layout) return;
+    const { box } = layout;
+    surface.begin(keep);
+    particles.draw(count, {
+      width: rect.width,
+      height: rect.height,
+      scale,
+      box,
+      hue: (hueAt(clock) * Math.PI) / 180,
+      ...exposure(count, inkArea, keep),
+      size: GRAIN_PX,
+      dt,
+    });
+    surface.present({
+      background: BACKGROUND,
+      centreX: (box.x + box.width / 2) / rect.width,
+      centreY: (box.y + box.height / 2) / rect.height,
+    });
+  };
+
+  const rest = (): void => particles.seed(restingState(statics));
+
+  const stop = (): void => {
+    window.cancelAnimationFrame(frameId);
+    frameId = 0;
+  };
+
+  // A WebGL failure after start-up must not leave the page without a name.
+  const guarded = (work: () => void): void => {
+    try {
+      work();
+    } catch (error) {
+      if (!(error instanceof PieceError)) throw error;
+      console.warn(error);
+      stop();
+      announce("text");
+    }
+  };
+
+  const start = (): void => {
+    if (frameId !== 0 || still || lost || document.hidden) return;
+    last = performance.now();
+    frameId = window.requestAnimationFrame(frame);
+  };
+
+  const drawStill = (): void =>
+    guarded(() => {
+      place();
+      if (homed === 0) return;
+      rest();
+      paint(0, 0);
+      announce("still");
+    });
+
+  const setStill = (next: boolean): void => {
+    if (next === still) return;
+    still = next;
+    if (still) {
+      stop();
+      drawStill();
+      return;
+    }
+    motionState = "live";
+    settledAt = clock - SETTLED_LONG_AGO;
+    rest();
+    stale = true;
+    start();
+  };
+
+  const tick = (now: number): void => {
+    const elapsed = now - last;
+    last = now;
+    if (governor.feed(elapsed) || ratio !== (window.devicePixelRatio || 1)) fit();
+    if (governor.hopeless) {
+      setStill(true);
+      return;
+    }
+    if (stale) {
+      stale = false;
+      place();
+      if (homed > 0) {
+        settledAt ??= clock;
+        announce(motionState);
+      }
+    }
+    const dt = Math.min(elapsed / 1000, MAX_STEP_SECONDS);
+    if (!layout || dt <= 0) return;
+
+    clock += dt;
+    particles.step(count, {
+      time: clock,
+      dt,
+      unit: layout.unit,
+      settle: settledAt === undefined ? -1 : clock - settledAt,
+      box: layout.box,
+      lines: layout.lines,
+      pointer: pointer.sample(dt, layout.unit),
+    });
+    paint(Math.exp(-dt / TRAIL_SECONDS), dt);
+
+    if (clock - accentAt >= ACCENT_EVERY_SECONDS) {
+      accentAt = clock;
+      document.documentElement.style.setProperty("--accent", toCss(oklchToSrgb({ ...ACCENT, h: hueAt(clock) })));
+    }
+  };
+
+  const frame = (now: number): void => {
+    frameId = window.requestAnimationFrame(frame);
+    guarded(() => tick(now));
+  };
+
+
+  const resized = (): void => {
+    stale = true;
+    if (still && !lost) drawStill();
+  };
+  const observer = new ResizeObserver(resized);
+  observer.observe(canvas);
+  observer.observe(name);
+
+  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    lost = true;
+    stop();
+    announce("text");
+  });
+  canvas.addEventListener("webglcontextrestored", () =>
+    guarded(() => {
+      lost = false;
+      particles = createParticles(gl);
+      surface = createSurface(gl);
+      particles.setHomes(statics);
+      canvas.width = 0;
+      motionState = "live";
+      settledAt = clock - SETTLED_LONG_AGO;
+      announce(still ? "still" : "live");
+      rest();
+      resized();
+      start();
+    }),
+  );
+
+  place();
+  if (!still) {
+    const box = layout?.box ?? { x: 0, y: 0, width: rect.width, height: rect.height };
+    particles.seed(cloudState(MOST, { box, reach: CLOUD_UNITS * (layout?.unit ?? 0), random }));
+    start();
+  }
+  void fontSettled(name, FONT_WAIT_MS).then(() => {
+    fontReady = true;
+    resized();
+  });
+
+  return { setStill };
+}
