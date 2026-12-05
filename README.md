@@ -17,7 +17,7 @@ WebGL2, about 11 kB of JavaScript after gzip.
 
 | Command | What it does |
 |---|---|
-| `bun install` | Installs the build dependencies: Vite, TypeScript and the Bun type definitions. |
+| `bun install` | Installs the build dependencies (Vite, TypeScript, the Bun type definitions) and Wrangler, which the deploy uses. |
 | `bun run dev` | Dev server with reload. |
 | `bun run build` | Type-checks, then builds the static site into `dist/`. |
 | `bun run preview` | Serves `dist/` locally. |
@@ -56,19 +56,29 @@ a browser. Run `bun run og` again whenever the settled frame changes.
 
 ## Deploy
 
-Cloudflare Pages builds `main`: build command `bun run build`, output directory
-`dist`. A merge to `main` is a deploy.
+A merge to `main` is a deploy. The workflow in `.github/workflows/deploy.yml`
+builds the site and uploads `dist/` to Cloudflare Workers as static files.
+`wrangler.jsonc` names the Worker and the domain it answers on, and the deploy
+creates the DNS record and the certificate for that domain. Pull requests run
+the same build and a dry run of the deploy, and publish nothing.
 
-Analytics is Cloudflare Web Analytics, which sets no cookies. Use one of these
-two routes and never both, or page views are counted twice:
+`www.redondos.org` is a second Worker, configured in `www/`. It has no pages
+and no script, only the rule that redirects every request to the same path on
+`redondos.org`. The workflow deploys it after the site.
 
-- Enable Web Analytics on the Pages project (Metrics tab). Cloudflare then adds
-  its snippet to the pages on the next deploy. Nothing in this repository
-  changes.
-- Or set the build variable `CF_BEACON` to the JSON found in the
-  `data-cf-beacon` attribute of the snippet Cloudflare shows. The build then
-  embeds the snippet itself. The value belongs in the Pages project settings,
-  not in this repository.
+The workflow needs two repository secrets, `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. The token needs edit access to the two Workers and to
+Workers Routes on the zone. It does not need the right to create Workers: both
+were created once by running `wrangler deploy` on a machine signed in with
+`wrangler login`, and that is how to restore one that has been deleted.
+
+One thing lives in the Cloudflare zone and not in this repository: the Always
+Use HTTPS setting, which sends plain HTTP requests to HTTPS.
+
+Analytics is Cloudflare Web Analytics, which sets no cookies. It is off until
+the repository variable `CF_BEACON` holds the JSON found in the
+`data-cf-beacon` attribute of the snippet Cloudflare shows. The build then
+embeds that snippet. The value is a repository variable, not a file here.
 
 ## Credits
 
