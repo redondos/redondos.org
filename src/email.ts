@@ -1,7 +1,9 @@
 const SHOWN_MS = 1800;
 const FADE_MS = 250;
 
-// The link stays a plain mailto. It also copies, because mailto does nothing without a mail client.
+// Using the link copies the address and nothing else: a mail client that opens
+// on every click gets in the way of a visitor who only wants the address. The
+// href stays a mailto for visitors without script.
 export function wireEmailCopy(link: HTMLAnchorElement, status: HTMLElement): void {
   let hide = 0;
   let empty = 0;
@@ -20,11 +22,21 @@ export function wireEmailCopy(link: HTMLAnchorElement, status: HTMLElement): voi
     }, SHOWN_MS);
   };
 
-  link.addEventListener("click", () => {
-    if (!("clipboard" in navigator)) return;
+  // Where the browser cannot copy, the address is left selected, ready to copy by hand.
+  const select = (): void => {
+    window.getSelection()?.selectAllChildren(link);
+  };
+
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (!("clipboard" in navigator)) {
+      select();
+      return;
+    }
     navigator.clipboard.writeText(link.text.trim()).then(confirm, (error: unknown) => {
-      // The browser refused (no permission, page not focused): nothing to confirm.
+      // The browser refused: no permission, or the page is not focused.
       if (!(error instanceof DOMException)) throw error;
+      select();
     });
   });
 }

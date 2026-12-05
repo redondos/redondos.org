@@ -46,7 +46,7 @@ a browser. Run `bun run og` again whenever the settled frame changes.
 | `index.html` | The whole page. Name, tagline and address are real text; the canvas only decorates. |
 | `src/style.css` | Layout, type, colour, and the reveal that follows the particles. |
 | `src/main.ts` | Starts the piece and falls back to plain text when WebGL2 is missing. |
-| `src/email.ts` | Copies the address when the mailto link is used, and says so. |
+| `src/email.ts` | Makes the address copy itself when used, instead of opening the mail client, and says so. |
 | `src/piece/` | The particle piece: simulation, drawing, letter sampling, pointer, frame-rate governor. |
 | `src/piece/shaders/` | GLSL. `step.vert.glsl` is the simulation; the others draw. |
 | `src/fonts/` | JetBrains Mono, latin subset, with its license. |

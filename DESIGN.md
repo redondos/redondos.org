@@ -20,11 +20,11 @@ it.
   link and the only thing in the accent colour.
 - **Reading order:** the name, then the tagline, then the address.
 - **Required content:** the name "Angelo Olivera"; the tagline "builds things,
-  breaks things, writes the post-mortem"; the address as a mailto link that
-  also copies itself, with a confirmation.
+  breaks things, writes the post-mortem"; the address, which copies itself
+  when used, with a confirmation.
 - **Left out on purpose:** navigation, a footer, social icons, a portrait, a
   light theme, a hint that the name reacts to the pointer, and a separate copy
-  button (the link does both jobs).
+  button (the address is the copy button).
 
 ## 2. Colour
 
@@ -119,10 +119,11 @@ screens and arrive one after another in the opening.
 - **States:** default (accent, underline at 45% strength); hover (full-strength
   underline); active (text colour, no transition); focus-visible (2 px accent
   outline, offset 0.3rem).
-- **Behaviour:** using the link opens the mail client and also copies the
-  address, because mailto does nothing on a machine without a mail client. The
-  status then reads "copied" for 1.8 s. If the browser refuses the clipboard,
-  nothing is confirmed and the link still works.
+- **Behaviour:** using the link copies the address and does nothing else; the
+  status then reads "copied" for 1.8 s. It does not open the mail client: a
+  visitor who only wants the address should not have an application start on
+  them. If the browser cannot copy, the address is selected instead, ready to
+  copy by hand. Without script the link is an ordinary mailto link.
 - **Hit area:** a pseudo-element extends it to 187 x 44 px without changing
   the text or the focus ring.
 
