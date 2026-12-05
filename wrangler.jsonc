@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "redondos-org",
+  "compatibility_date": "2026-12-01",
+  // Static files only: there is no Worker script, so requests are free.
+  "assets": {
+    "directory": "./dist"
+  },
+  // The deploy creates the DNS record and the certificate for this hostname.
+  "routes": [
+    {
+      "pattern": "redondos.org",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -2,7 +2,7 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 
 // Cloudflare Web Analytics is added only when the deploy supplies CF_BEACON:
 // the JSON from the data-cf-beacon attribute of the snippet Cloudflare shows.
-// It belongs in the Pages project settings, never in this repository.
+// It is a repository variable that the deploy workflow passes in, never a file here.
 function webAnalytics(): Plugin {
   const settings = process.env["CF_BEACON"];
   return {
