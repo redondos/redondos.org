@@ -4,7 +4,7 @@ import { PieceError } from "./gl";
 import { sampleHomes } from "./glyphs";
 import { createGovernor } from "./governor";
 import { measureName, type NameLayout } from "./layout";
-import { exposure, GRAIN_PX, TRAIL_SECONDS } from "./look";
+import { exposure, GRAIN_PX, grainsFor, inkEstimate, TRAIL_SECONDS } from "./look";
 import { createParticles } from "./particles";
 import { trackPointer } from "./pointer";
 import { seeded } from "./rng";
@@ -30,7 +30,6 @@ const ACCENT = { l: 0.88, c: 0.06 } as const;
 const MOST = 50_000;
 const FEWEST = 10_000;
 const FLOOR = 6000; // the governor never goes below this
-const VIEWPORT_PX_PER_PARTICLE = 26;
 const MAX_SCALE = 2;
 const MAX_STEP_SECONDS = 1 / 30;
 const FONT_WAIT_MS = 2500;
@@ -85,6 +84,7 @@ export function createPiece(spec: PieceSpec): Piece {
     const next = canvas.getBoundingClientRect();
     if (next.width === 0 || next.height === 0) return;
     rect = next;
+    layout = measureName(name, rect);
     scale = Math.min(window.devicePixelRatio || 1, governor.budget.scale);
     const pixelWidth = Math.round(rect.width * scale);
     const pixelHeight = Math.round(rect.height * scale);
@@ -93,7 +93,7 @@ export function createPiece(spec: PieceSpec): Piece {
       canvas.height = pixelHeight;
       surface.resize(pixelWidth, pixelHeight);
     }
-    const wanted = Math.min(MOST, Math.max(FEWEST, (rect.width * rect.height) / VIEWPORT_PX_PER_PARTICLE));
+    const wanted = Math.min(MOST, Math.max(FEWEST, grainsFor(inkEstimate(layout?.unit ?? 0), scale)));
     count = Math.max(FLOOR, Math.round(wanted * governor.budget.share));
     // Fewer particles keep their homes (any prefix of the sample is even); more need new ones.
     if (homed > 0 && count > homed) stale = true;
@@ -101,9 +101,8 @@ export function createPiece(spec: PieceSpec): Piece {
 
   const place = (): void => {
     fit();
-    layout = measureName(name, rect);
     if (!layout) return;
-    if (homed === 0) inkArea = 2.3 * layout.unit ** 2;
+    if (homed === 0) inkArea = inkEstimate(layout.unit);
     if (!fontReady) return;
     const homes = sampleHomes(layout, count, seeded(SEED));
     if (!homes) return;
@@ -126,7 +125,7 @@ export function createPiece(spec: PieceSpec): Piece {
       scale,
       box,
       hue: (hueAt(clock) * Math.PI) / 180,
-      ...exposure(count, inkArea, keep),
+      ...exposure(count, inkArea, keep, scale),
       size: GRAIN_PX,
       dt,
     });

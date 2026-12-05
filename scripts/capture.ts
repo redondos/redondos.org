@@ -101,10 +101,12 @@ function ico(png: Uint8Array, edge: number): Uint8Array {
 }
 
 async function og(origin: string): Promise<void> {
-  const size = { width: 1200, height: 630 };
-  await withView(`${origin}/?still`, size, async (view) => {
+  // Link previews show this image small, so it is a close-up: the page is drawn
+  // at two thirds of the size and enlarged, and the name fills the frame.
+  const viewport = { width: 800, height: 420 };
+  await withView(`${origin}/?still`, viewport, async (view) => {
     await until(view, IS_STILL);
-    await Bun.write(resolve(PUBLIC, "og.png"), await snap(view, size));
+    await Bun.write(resolve(PUBLIC, "og.png"), await snap(view, { width: 1200, height: 630 }));
   });
 }
 

@@ -22,7 +22,7 @@ WebGL2, about 11 kB of JavaScript after gzip.
 | `bun run build` | Type-checks, then builds the static site into `dist/`. |
 | `bun run preview` | Serves `dist/` locally. |
 | `bun run typecheck` | Type-checks the site and the scripts. |
-| `bun run og` | Rebuilds, then re-renders `public/og.png` (1200x630) from the settled frame. |
+| `bun run og` | Rebuilds, then re-renders `public/og.png` (1200x630), a close-up of the settled frame. |
 | `bun run icons` | Rebuilds, then regenerates `public/favicon.ico` and `public/apple-touch-icon.png` from `public/icon.svg`. |
 | `bun run shots` | Rebuilds, then saves pull-request screenshots (desktop and phone, settled and mid-scatter) into `screenshots/`, which git ignores. |
 

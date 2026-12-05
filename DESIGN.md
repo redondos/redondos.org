@@ -8,9 +8,10 @@ current state: a change that makes it wrong updates it in the same pull request.
 A dark room and one line of text made of dust. The page is a business card:
 who, what he does, how to reach him.
 
-The signature is that the name is not printed but held. About fifty thousand
-grains of light sit in the letterforms because a spring keeps each one there,
-and anything that disturbs them (the opening, a cursor, a finger) shows it.
+The signature is that the name is not printed but held. About twenty-seven
+thousand grains of light sit in the letterforms because a spring keeps each one
+there, and anything that disturbs them (the opening, a cursor, a finger) shows
+it.
 Everything else on the page stays still and quiet so that this one idea carries
 it.
 
@@ -65,14 +66,16 @@ fallback stack is the system monospace.
 
 | Role | Size | Weight | Line height | Tracking |
 |---|---|---|---|---|
-| Name, one line | `clamp(3.25rem, 7.3vw, 8.25rem)` | 800 | 1.05 | -0.02em |
-| Name, stacked (below 50rem) | `clamp(3.25rem, min(18vw, 13vh), 7.5rem)` | 800 | 1.05 | -0.02em |
+| Name | 3.6rem | 800 | 1.05 | -0.02em |
 | Tagline, address | 0.9375rem | 400 | 1.6 | 0 |
 | "copied" status | 0.8125rem | 400 | 1.6 | 0 |
 
-The name is set in the heaviest weight because the grains need area to stand
-in: thin strokes turn into a dotted line. The tagline keeps the owner's
-punctuation and lower case.
+The name is 3.6rem on every screen. At that size its fourteen characters are
+exactly as wide as the fifty-two characters of the tagline, so the two read as
+one block. It does not grow with the window: the page is a card, and a name
+that scaled up with the screen turned it into a poster. It is set in the
+heaviest weight because the grains need area to stand in: thin strokes turn
+into a dotted line. The tagline keeps the owner's punctuation and lower case.
 
 ## 4. Spacing and layout
 
@@ -86,11 +89,11 @@ Layout: card - one region centred on both axes of the viewport -> super-center (
 - The blocks are 24 px apart. The bottom padding of the page is larger than the
   top by 5vh, which lifts the card slightly above the geometric centre, where
   the eye expects a single object to sit.
-- Below 50rem the name stacks into two lines and the tagline into three, one
-  clause a line. That is the width under which a one-line name would be
-  narrower than the tagline. The breakpoint is in rem, so enlarged text stacks
-  earlier, and the stacked size is also limited by viewport height, so both
-  lines fit a phone held sideways.
+- Below 33rem the name stacks into two lines and the tagline into three, one
+  clause a line. That is the width under which the one-line card, 29.25rem of
+  text plus the page padding, no longer fits. The breakpoint is in rem, so
+  enlarged text stacks earlier. A phone held sideways is wider than that and
+  gets the one-line card, which fits its height.
 - `main` has a minimum height, not a fixed one. If the card ever does not fit
   (heavy zoom), the page scrolls instead of clipping.
 
@@ -137,7 +140,7 @@ screens and arrive one after another in the opening.
 | Before the font arrives | A faint cloud of grains, densest over the name's position, drifts along the flow field | until the font loads, 2.5 s at most |
 | Opening | Grains are released left to right, line by line, and are pulled into the letters along the field | the name is whole about 2.5 s after the font loads |
 | Reveal | The three clauses rise 0.4em and fade in, then the address | 0.9, 1.25, 1.6 and 2.1 s after the font loads; 800 ms each, `cubic-bezier(0.16, 1, 0.3, 1)` |
-| At rest | Each grain shimmers within a pixel or two of its place; 4% of the grains never settle and drift around the name as dust | continuous |
+| At rest | Each grain shimmers within about a pixel of its place; 4% of the grains never settle and drift around the name as dust | continuous |
 | Pointer or finger | Grains near a moving pointer are pushed aside and dragged along, in proportion to its speed; they wander on the field and drift home | whole again in about 2 s |
 | Click or tap | One radial shove where it lands. Pressing the address does not shove | same |
 | Hue | See Colour | 12 minutes a turn |
@@ -168,7 +171,7 @@ behind the name and falls off around it.
 | Focus visible (2.4.7, 2.4.11) | Pass. One control, a 2 px ring, nothing can cover it. |
 | Target size (2.5.8) | Pass. The address has a 187 x 44 px hit area. |
 | Keyboard (2.1.1, 2.1.2) | Pass. Tab reaches the address, Enter uses it, nothing traps focus. |
-| Reflow and text spacing (1.4.10, 1.4.12) | Pass. No sideways scroll at 320 px; nothing clips with the spacing overrides. |
+| Reflow and text spacing (1.4.10, 1.4.12) | Pass. No sideways scroll at 320 px, with or without the spacing overrides, and nothing clips with them. Between 33rem and 40rem wide, the one-line card widened by those overrides scrolls sideways. |
 | Dragging, authentication, help, entry | Not applicable. |
 | Name and role | The name is an `h1`, the canvas is `aria-hidden`, the copy confirmation is a `status`. |
 | Motion | Honours reduced motion; nothing flashes. |
@@ -198,11 +201,15 @@ Accepted debt:
   which turns motion into trails. The light per grain is computed from the
   grain count and the area of the letters, so the name is equally bright on
   every screen.
-- **Count.** One grain per 26 square pixels of viewport, between 10,000 and
-  50,000. A governor lowers the count, then the pixel scale, if frames stay
-  slow, and undoes a step that did not help: a frame rate capped by the system
-  is not a reason to degrade. If frames take longer than 100 ms (software
-  rendering, for one), it gives up and shows the settled frame instead.
+- **Count.** Set by the letters, not by the window: enough grains to cover the
+  area of the letters 1.65 times over, between 10,000 and 50,000. A grain is
+  1 px across and is never drawn smaller than 1.5 device pixels. That makes
+  about 27,000 grains on a high-density screen and about 13,000 larger ones on
+  a low-density screen, where the same count would fill the letters solid. A
+  governor lowers the count, then the pixel scale, if frames stay slow, and
+  undoes a step that did not help: a frame rate capped by the system is not a
+  reason to degrade. If frames take longer than 100 ms (software rendering,
+  for one), it gives up and shows the settled frame instead.
 - **Failure.** Without WebGL2, or when the context is lost, the name is shown
   as text. If the script never runs, the inline script in `index.html` gives up
   after 5 s and shows everything.

@@ -25,7 +25,7 @@
   --accent: #f2d1ad; /* the piece overwrites this as the hue drifts */
 
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --text-name: clamp(3.25rem, 7.3vw, 8.25rem);
+  --text-name: 3.6rem; /* as wide as the tagline, which is 52 characters of body text */
   --text-body: 0.9375rem;
   --text-small: 0.8125rem;
 
@@ -198,13 +198,8 @@ main {
   }
 }
 
-/* Below this width a one-line name would be narrower than the tagline under it. */
-@media (max-width: 49.99rem) {
-  :root {
-    /* The height term keeps both lines on one screen on a phone held sideways. */
-    --text-name: clamp(3.25rem, min(18vw, 13vh), 7.5rem);
-  }
-
+/* Below this width the card no longer fits on one line: 29.25rem of text plus the page padding. */
+@media (max-width: 32.99rem) {
   .name span,
   .tagline span {
     display: block;
