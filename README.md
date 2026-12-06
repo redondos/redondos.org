@@ -72,13 +72,22 @@ Workers Routes on the zone. It does not need the right to create Workers: both
 were created once by running `wrangler deploy` on a machine signed in with
 `wrangler login`, and that is how to restore one that has been deleted.
 
-One thing lives in the Cloudflare zone and not in this repository: the Always
-Use HTTPS setting, which sends plain HTTP requests to HTTPS.
+Two things live in the Cloudflare zone and not in this repository. The Always
+Use HTTPS setting sends plain HTTP requests to HTTPS. Web Analytics, which
+sets no cookies, runs through Cloudflare's automatic setup: Cloudflare adds
+its script to the page as it serves it, for requests whose `Accept` header
+asks for HTML. The build does not contain the script, and a plain `curl` does
+not show it. This prints 1:
 
-Analytics is Cloudflare Web Analytics, which sets no cookies. It is off until
-the repository variable `CF_BEACON` holds the JSON found in the
-`data-cf-beacon` attribute of the snippet Cloudflare shows. The build then
-embeds that snippet. The value is a repository variable, not a file here.
+```bash
+curl -s -H 'Accept: text/html' https://redondos.org/ | grep -c cloudflareinsights
+```
+
+The build can embed the script instead, when the repository variable
+`CF_BEACON` holds the JSON found in the `data-cf-beacon` attribute of the
+snippet Cloudflare shows. That is only for a zone switched from the automatic
+setup to manual installation: Cloudflare supports one snippet per page, so
+leave the variable unset otherwise.
 
 ## Credits
 
