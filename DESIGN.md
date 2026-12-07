@@ -168,10 +168,11 @@ screens.
   area around the name and are dimmer than it.
 - A moving grain spreads its light along its path. Without that, the opening
   becomes a white flash that fills the screen.
-- **Reduced motion:** when the system asks for it, the page shows one settled
-  frame: no loop, no opening, no reaction to the pointer, and all text visible
-  at once. `?motion` overrides this for a visitor who wants the animation;
-  `?still` forces the frame.
+- **Reduced motion:** when the system asks for it, the piece is calm: no
+  opening and no reaction to the pointer. The name is whole from its first
+  frame and only shimmers in place, with the dust drifting slowly around it,
+  and all text is visible at once. Nothing on the page travels or jumps.
+  `?motion` gives the full animation anyway; `?still` shows one settled frame.
 - **Hidden tab:** the loop stops and resumes with the tab.
 
 ## 7. Depth and surface
@@ -191,7 +192,7 @@ behind the name and falls off around it.
 | Reflow and text spacing (1.4.10, 1.4.12) | Pass. No sideways scroll at 320 px, with or without the spacing overrides, and nothing clips with them. Between 33rem and 40rem wide, the one-line card widened by those overrides scrolls sideways. |
 | Dragging, authentication, help, entry | Not applicable. |
 | Name and role | The name is an `h1`, the canvas is `aria-hidden`, the address is a button described as "copy", the copy confirmation is a `status`. |
-| Motion | Honours reduced motion; nothing flashes. |
+| Motion | Under reduced motion only the in-place shimmer and the slow dust remain; nothing flashes. |
 
 Accepted debt:
 

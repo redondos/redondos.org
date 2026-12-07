@@ -35,9 +35,11 @@ a browser. Run `bun run og` again whenever the settled frame changes.
 
 ## URL switches
 
-- `?still` shows the settled frame without animation. Visitors whose system
-  asks for reduced motion get this by default.
-- `?motion` plays the animation even when the system asks for reduced motion.
+- `?still` shows the settled frame without animation.
+- Visitors whose system asks for reduced motion get a calm piece: no opening,
+  no reaction to the pointer, only the shimmer of the finished name.
+- `?motion` plays the full animation even when the system asks for reduced
+  motion.
 
 ## Layout of the code
 

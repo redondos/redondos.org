@@ -6,7 +6,7 @@ import { createGovernor } from "./governor";
 import { measureName, type NameLayout } from "./layout";
 import { exposure, GRAIN_PX, grainsFor, inkEstimate, TRAIL_SECONDS } from "./look";
 import { createParticles } from "./particles";
-import { trackPointer } from "./pointer";
+import { type PointerSample, trackPointer } from "./pointer";
 import { seeded } from "./rng";
 import { cloudState, restingState } from "./seeds";
 import { createSurface } from "./surface";
@@ -19,10 +19,13 @@ export type PieceSpec = {
   readonly canvas: HTMLCanvasElement;
   readonly name: HTMLElement;
   readonly still: boolean;
+  // Reduced motion: no opening and no reaction to the pointer. The name is
+  // whole from the first frame and only shimmers, with the dust drifting.
+  readonly calm: boolean;
   readonly onState: (state: PieceState) => void;
 };
 
-export type Piece = { setStill(still: boolean): void };
+export type Piece = { setStill(still: boolean): void; setCalm(calm: boolean): void };
 
 const SEED = 20261205;
 const BACKGROUND = oklchToSrgb({ l: 0.145, c: 0.008, h: 265 });
@@ -36,6 +39,7 @@ const FONT_WAIT_MS = 2500;
 const ACCENT_EVERY_SECONDS = 1;
 const SETTLED_LONG_AGO = 60;
 const CLOUD_UNITS = 4; // how far beyond the name the opening cloud of particles reaches
+const UNTOUCHED: PointerSample = { x: -1e5, y: -1e5, vx: 0, vy: 0, force: 0, burstX: 0, burstY: 0, burst: 0 };
 
 export function createPiece(spec: PieceSpec): Piece {
   const { canvas, name } = spec;
@@ -54,7 +58,9 @@ export function createPiece(spec: PieceSpec): Piece {
   let surface = createSurface(gl);
   particles.setHomes(statics);
 
-  let still = spec.still;
+  let calm = spec.calm;
+  // Calm starts as a still frame, which waits for the font, and moves from there.
+  let still = spec.still || calm;
   let motionState: "intro" | "live" = "intro";
   let announced: PieceState | undefined;
   let rect = canvas.getBoundingClientRect();
@@ -209,6 +215,8 @@ export function createPiece(spec: PieceSpec): Piece {
     if (!layout || dt <= 0) return;
 
     clock += dt;
+    // Sampled even when calm, so movement does not pile up for later.
+    const touch = pointer.sample(dt, layout.unit);
     particles.step(count, {
       time: clock,
       dt,
@@ -216,7 +224,7 @@ export function createPiece(spec: PieceSpec): Piece {
       settle: settledAt === undefined ? -1 : clock - settledAt,
       box: layout.box,
       lines: layout.lines,
-      pointer: pointer.sample(dt, layout.unit),
+      pointer: calm ? UNTOUCHED : touch,
     });
     paint(Math.exp(-dt / TRAIL_SECONDS), dt);
 
@@ -275,7 +283,12 @@ export function createPiece(spec: PieceSpec): Piece {
   void fontSettled(name, FONT_WAIT_MS).then(() => {
     fontReady = true;
     resized();
+    if (calm && !spec.still) setStill(false);
   });
 
-  return { setStill };
+  const setCalm = (next: boolean): void => {
+    calm = next;
+  };
+
+  return { setStill, setCalm };
 }
