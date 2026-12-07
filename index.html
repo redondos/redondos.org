@@ -27,7 +27,7 @@
     <link rel="preload" href="/src/fonts/jetbrains-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
 
     <script>
-      // Hide the text the particle piece will draw or reveal, before first paint.
+      // Hide the text before first paint, until the particle piece is ready to draw the name.
       // If the piece never reports a state, the text comes back on its own.
       (function (root) {
         var query = window.location.search;
@@ -50,12 +50,12 @@
       <section class="card">
         <h1 class="name"><span>Angelo</span> <span>Olivera</span></h1>
         <p class="tagline">
-          <span style="--step: 0">builds things,</span>
-          <span style="--step: 1">breaks things,</span>
-          <span style="--step: 2">writes the post-mortem</span>
+          <span>builds things,</span>
+          <span>breaks things,</span>
+          <span>writes the post-mortem</span>
         </p>
         <ul class="links">
-          <li style="--step: 3.4">
+          <li>
             <!-- How the address is written, and why: DESIGN.md, Components, Address. -->
             <a class="email"><span>angelo</span>@redondos<span>.example</span>.org</a>
             <span class="copied" role="status"></span>
