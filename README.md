@@ -83,12 +83,6 @@ not show it. This prints 1:
 curl -s -H 'Accept: text/html' https://redondos.org/ | grep -c cloudflareinsights
 ```
 
-The build can embed the script instead, when the repository variable
-`CF_BEACON` holds the JSON found in the `data-cf-beacon` attribute of the
-snippet Cloudflare shows. That is only for a zone switched from the automatic
-setup to manual installation: Cloudflare supports one snippet per page, so
-leave the variable unset otherwise.
-
 ## Credits
 
 - Typeface: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), SIL
