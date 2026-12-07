@@ -17,8 +17,8 @@ it.
 
 ### The screen
 
-- **Primary action:** write to `angelo@redondos.org`. The address is the only
-  link and the only thing in the accent colour.
+- **Primary action:** write to the address. It is the only link and the only
+  thing in the accent colour.
 - **Reading order:** the name, then the tagline, then the address.
 - **Required content:** the name "Angelo Olivera"; the tagline "builds things,
   breaks things, writes the post-mortem"; the address, which copies itself
@@ -120,8 +120,16 @@ screens and arrive one after another in the opening.
 
 ### Address
 
-- **Structure:** a list with one item: `a[href^="mailto:"]` followed by a
-  `role="status"` span. More links become more list items.
+- **Structure:** a list with one item: an `a` followed by a `role="status"`
+  span. More links become more list items.
+- **How it is written:** against address harvesters, the markup holds neither
+  a link target nor the address in one piece. The text carries a decoy piece,
+  which the stylesheet hides, so a program that reads the markup finds an
+  address under a reserved domain, where nobody receives mail. A visitor, a
+  screen reader and a copy all get the real address. The script reads the
+  address as it is shown and sets the `mailto:` target. `index.html`,
+  `src/style.css` and `src/email.ts` each hold a part of this: change them
+  together. No file spells the address in one piece, this one included.
 - **States:** default (accent, underline at 45% strength); hover (full-strength
   underline); active (text colour, no transition); focus-visible (2 px accent
   outline, offset 0.3rem).
@@ -129,7 +137,7 @@ screens and arrive one after another in the opening.
   status then reads "copied" for 1.8 s. It does not open the mail client: a
   visitor who only wants the address should not have an application start on
   them. If the browser cannot copy, the address is selected instead, ready to
-  copy by hand. Without script the link is an ordinary mailto link.
+  copy by hand. Without script the address is plain text, not a link.
 - **Hit area:** a pseudo-element extends it to 187 x 44 px without changing
   the text or the focus ring.
 
@@ -180,6 +188,7 @@ Accepted debt:
 
 | Item | Why accepted | Exit |
 |---|---|---|
+| A client that applies no stylesheet shows the decoy address | The decoy sits under a reserved domain, so a message sent there reaches nobody and comes back to its sender. Text browsers are rare among the visitors | Drop the decoy if the address ever moves behind a form |
 | Not run in Firefox or on a real phone | Run in WebKit with a GPU (desktop and phone-sized viewports) and in Chromium with software rendering, which checks correctness but not speed. The piece uses core WebGL2 (transform feedback, instancing) and no extension it cannot do without | Check the deploy preview in Firefox and on a phone |
 
 ## 9. How the piece works
