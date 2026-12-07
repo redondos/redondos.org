@@ -45,14 +45,19 @@ a browser. Run `bun run og` again whenever the settled frame changes.
 
 | Path | Role |
 |---|---|
-| `index.html` | The whole page. Name, tagline and address are real text; the canvas only decorates. |
-| `src/style.css` | Layout, type and colour. |
+| `index.html` | The home page. Name, tagline and address are real text; the canvas only decorates. |
+| `work/index.html` | `/work/`, a plain page about my work for people reading my résumé. Not linked from the home page, and kept out of search engines. |
+| `src/base.css` | What both pages share: the typeface, the colours and sizes, and the address. |
+| `src/style.css` | Home page layout. |
+| `src/work.css`, `src/work.ts` | Layout of `/work/`; its script only wires up the address. |
 | `src/main.ts` | Starts the piece once the page is styled, and falls back to plain text when WebGL2 is missing. |
 | `src/email.ts` | Reads the address out of the markup, which hides it from harvesters, and makes it copy itself when used, instead of opening the mail client. |
 | `src/piece/` | The particle piece: simulation, drawing, letter sampling, pointer, frame-rate governor. |
 | `src/piece/shaders/` | GLSL. `step.vert.glsl` is the simulation; the others draw. |
 | `src/fonts/` | JetBrains Mono, latin subset, with its license. |
 | `scripts/capture.ts` | The OG image, icon and screenshot commands. |
+| `vite.config.ts` | Builds both pages, and fails a CI build while `/work/` still has text marked `class="draft"`. |
+| `public/_headers` | Sends `X-Robots-Tag: noindex` for `/work`. |
 
 [DESIGN.md](DESIGN.md) records the design decisions and the reasons for them.
 

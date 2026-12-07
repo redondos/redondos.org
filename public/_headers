@@ -1,0 +1,4 @@
+/work
+  X-Robots-Tag: noindex
+/work/*
+  X-Robots-Tag: noindex

@@ -235,9 +235,35 @@ Accepted debt:
 
 ## 10. Growing the page
 
+- A second page lives at `/work/`: see section 11. It is a separate page,
+  not a section of this one, so the home page stays one screen.
 - More links: add items to `ul.links`.
 - New content is plain text: no icons, cards, badges or labels above headings.
 - More sections: add them after `.card` inside `main`. The canvas is fixed to
   the viewport today; once the page scrolls, make it `position: absolute`
   inside the first section. Homes are measured relative to the canvas, so
   nothing else changes.
+
+## 11. The work page (`/work/`)
+
+A plain page for recruiters and hiring managers, reached from the résumé.
+The home page does not link to it, and it carries `noindex` in a meta tag and
+in an `X-Robots-Tag` header (`public/_headers`). A `robots.txt` rule would
+hide that `noindex` from crawlers, so there is none. The page is still public:
+anyone with the link can read it.
+
+- **No particle piece.** Only the home page moves.
+- **Type:** the name (2.25rem) and the project titles (1.125rem) in JetBrains
+  Mono 800; the line under each title (years, then the main tools) in the
+  small mono size, faint; the text about each project in the system sans
+  (1.0625rem, line height 1.65), because paragraphs read faster in it.
+- **Layout:** one column, at most 42rem wide, centred; projects 60 px apart.
+- **Each project:** title, years and tools, a few sentences in the first
+  person, and a link to the code where it is public. Text only: no images,
+  icons, cards or badges.
+- **Links:** GitHub, LinkedIn and the address, in that order. The address
+  is written and wired as in section 5, and comes last so that the space its
+  "copy" and "copied" notes need does not open a gap between links.
+- **Drafts:** text not written yet is marked `class="draft"` and shows faint
+  and italic. A CI build fails while any is left (`vite.config.ts`), so a
+  draft cannot be deployed.
