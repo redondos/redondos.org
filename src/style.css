@@ -152,6 +152,15 @@ main {
   border-radius: 2px;
 }
 
+/*
+ * The address is written with a decoy piece, hidden here, so that a program
+ * reading the markup finds an address that does not exist. email.ts reads the
+ * address without the same piece: change the two selectors together.
+ */
+.email > span:nth-child(2) {
+  display: none;
+}
+
 .copied {
   margin-left: 1.5ch;
   color: var(--ink-faint);

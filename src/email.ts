@@ -1,10 +1,24 @@
 const SHOWN_MS = 1800;
 const FADE_MS = 250;
+// The decoy piece of the written address. style.css hides the same element: change the two selectors together.
+const DECOY = ":scope > span:nth-child(2)";
+
+// index.html writes the address with a decoy piece in it, and without a link
+// target, so that a program reading the markup finds an address that does not
+// exist. This reads the address as a visitor sees it.
+function shownAddress(link: HTMLAnchorElement): string {
+  const decoy = link.querySelector(DECOY);
+  return Array.from(link.childNodes, (node) => (node === decoy ? "" : (node.textContent ?? "")))
+    .join("")
+    .trim();
+}
 
 // Using the link copies the address and nothing else: a mail client that opens
 // on every click gets in the way of a visitor who only wants the address. The
-// href stays a mailto for visitors without script.
+// link target is set here, so without script the address is plain text.
 export function wireEmailCopy(link: HTMLAnchorElement, status: HTMLElement): void {
+  const address = shownAddress(link);
+  link.href = `mailto:${address}`;
   let hide = 0;
   let empty = 0;
 
@@ -33,7 +47,7 @@ export function wireEmailCopy(link: HTMLAnchorElement, status: HTMLElement): voi
       select();
       return;
     }
-    navigator.clipboard.writeText(link.text.trim()).then(confirm, (error: unknown) => {
+    navigator.clipboard.writeText(address).then(confirm, (error: unknown) => {
       // The browser refused: no permission, or the page is not focused.
       if (!(error instanceof DOMException)) throw error;
       select();
