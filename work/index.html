@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Work - Angelo Olivera</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090a0e" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <link rel="preload" href="/src/fonts/jetbrains-mono-latin-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/jetbrains-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+
+    <link rel="stylesheet" href="/src/work.css" />
+    <script type="module" src="/src/work.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 class="name"><a href="/">Angelo Olivera</a></h1>
+        <ul class="links">
+          <li><a href="https://github.com/redondos">github.com/redondos</a></li>
+          <li><a href="https://www.linkedin.com/in/redondos">linkedin.com/in/redondos</a></li>
+          <li>
+            <!-- How the address is written, and why: DESIGN.md, Components, Address. -->
+            <a class="email"><span>angelo</span>@redondos<span>.example</span>.org</a>
+            <span class="copied" role="status"></span>
+          </li>
+        </ul>
+        <p>15+ years of experience building reliable systems for automating and improving the software development lifecycle, deployment processes, and observability frameworks.</p>
+      </header>
+
+      <section id="kanopy">
+        <h2>Staff Platform Engineer, MongoDB</h2>
+        <p class="meta">2014 - 2024 · Kubernetes on AWS (kops), Istio, Traefik, Go, Terraform, Helm, Drone, Splunk</p>
+        <p>I was the founding engineer and top committer to Kanopy, MongoDB's multi-tenant, self-service internal platform (Kubernetes on AWS), and sustained it as the company grew from ~250 to 6,000+ employees. Kanopy ran workloads for 60+ teams across 10+ engineering offices, at its peak on ~500 nodes. I led several ingress architecture upgrades executed with no downtime, such as migrating from Traefik to Istio with tens of thousands of requests per second. Outside Kanopy, I was the primary author of the CloudFront and WAF edge for www.mongodb.com, built the observability stack from scratch with Splunk logging at ~2 TB/day, and owned the Crowd/simpleSAMLphp to ForgeRock OpenAM/OpenDJ identity migration for SSO.</p>
+        <p>I also wrote the onboarding material for engineers new to containers (glossary, getting-started tutorial, change advisories), documentation, post-mortems, presentations and dozens of scope and design documents, and ran the Kanopy Survey initiative; NPS went from the 60s to the 90s. This work was internal to MongoDB and cannot be shared.</p>
+      </section>
+
+      <section id="platform">
+        <h2>k8s-homelab-platform</h2>
+        <p class="meta">2025 - present · MicroK8s, ArgoCD, Kyverno, CloudNativePG, Velero, SOPS, GitHub Actions, Prometheus, Loki, Tempo</p>
+        <p>Kubernetes-based homelab to experiment with new technologies, serve smart home tooling using local inference and host dozens of applications.</p>
+        <p class="repo"><a href="https://github.com/redondos/k8s-homelab-platform">github.com/redondos/k8s-homelab-platform</a></p>
+      </section>
+
+      <section id="traefik">
+        <h2>Traefik 1.7 on Kubernetes 1.22</h2>
+        <p class="meta">2022 · Go, client-go, networking.k8s.io/v1</p>
+        <p>I backported Traefik 1.7's Kubernetes provider to the networking.k8s.io/v1 Ingress API and a newer client-go, so we could upgrade our clusters to Kubernetes 1.22 and keep running it. That just bought us time while we evaluated service meshes.</p>
+        <p class="repo"><a href="https://github.com/redondos/traefik/tree/redondos/v1.7.34_client-go_1.22">github.com/redondos/traefik</a></p>
+      </section>
+
+      <section id="ledwall">
+        <h2>ledwall</h2>
+        <p class="meta">2026 - present · CircuitPython, Python, HUB75 LED matrices, Helm, Home Assistant</p>
+        <p>Generative and GIF-based visualizations for LED screen art installations, connected to AI agents that can generate new content on the fly.</p>
+        <p class="repo"><a href="https://github.com/redondos/ledwall">github.com/redondos/ledwall</a></p>
+      </section>
+
+      <section id="omi-capture">
+        <h2>omi-capture</h2>
+        <p class="meta">2026 · Swift, Bluetooth LE, end-to-end encrypted upload, self-hosted pipeline</p>
+        <p>Privacy is paramount. Experimenting with new gadgets is, too. Uploading my life to a cloud breaks this contract, so I built an iOS app and server-side components that leverage my homelab to ingest, transcribe, summarize and process my life as recorded by Omi pendants. This paired with AI agents that use local and private/TEE inference helps me automate parts of my life in a secure and reliable way.</p>
+        <p class="repo"><a href="https://github.com/redondos/omi-capture">github.com/redondos/omi-capture</a></p>
+      </section>
+
+      <section id="more">
+        <p>Other projects on my <a href="https://github.com/redondos">GitHub</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>
