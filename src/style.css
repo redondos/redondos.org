@@ -176,10 +176,12 @@ main {
 /*
  * States. `js` is set by the inline script in index.html before first paint,
  * `data-state` by the piece once it knows what it can draw:
- *   intro  particles are settling into the name; the rest arrives after them
- *   live   particles are running, nothing left to reveal
+ *   intro  particles are settling into the name
+ *   live   particles are running
  *   still  one settled frame (reduced motion, or ?still)
  *   text   no WebGL: the name is plain text
+ * Until the piece reports a state, all text is hidden. From then on the
+ * tagline and the address are simply there: only the piece moves on its own.
  * With no script at all, nothing below applies and everything is visible.
  */
 .js:not([data-state]) :is(.name, .tagline span, .links li) {
@@ -188,23 +190,6 @@ main {
 
 :is([data-state="intro"], [data-state="live"], [data-state="still"]) .name {
   opacity: 0;
-}
-
-[data-state="intro"] :is(.tagline span, .links li) {
-  animation: arrive 800ms var(--ease-out) both;
-  animation-delay: calc(900ms + var(--step, 0) * 350ms);
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(0.4em);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* Below this width the card no longer fits on one line: 29.25rem of text plus the page padding. */
