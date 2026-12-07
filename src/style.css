@@ -137,6 +137,11 @@ main {
   inset: calc(-1 * var(--space-3)) calc(-1 * var(--space-2));
 }
 
+/* The script turns the address into a button. Until then it is plain text. */
+.email[role="button"] {
+  cursor: pointer;
+}
+
 .email:hover {
   text-decoration-color: currentColor;
 }
@@ -174,6 +179,23 @@ main {
 }
 
 /*
+ * Says what using the address does: "copy". email.ts shows it on mouse hover
+ * and keyboard focus, and takes it out while "copied" stands in its place.
+ */
+.hint {
+  color: var(--ink-faint);
+  font-size: var(--text-small);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hint.is-on {
+  opacity: 1;
+}
+
+/*
  * States. `js` is set by the inline script in index.html before first paint,
  * `data-state` by the piece once it knows what it can draw:
  *   intro  particles are settling into the name
@@ -202,7 +224,8 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .email,
-  .copied {
+  .copied,
+  .hint {
     transition: none;
   }
 }
