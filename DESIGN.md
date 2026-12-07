@@ -17,8 +17,8 @@ it.
 
 ### The screen
 
-- **Primary action:** write to the address. It is the only link and the only
-  thing in the accent colour.
+- **Primary action:** write to the address. It is the only control and the
+  only thing in the accent colour.
 - **Reading order:** the name, then the tagline, then the address.
 - **Required content:** the name "Angelo Olivera"; the tagline "builds things,
   breaks things, writes the post-mortem"; the address, which copies itself
@@ -68,7 +68,7 @@ fallback stack is the system monospace.
 |---|---|---|---|---|
 | Name | 3.6rem | 800 | 1.05 | -0.02em |
 | Tagline, address | 0.9375rem | 400 | 1.6 | 0 |
-| "copied" status | 0.8125rem | 400 | 1.6 | 0 |
+| "copy" hint, "copied" status | 0.8125rem | 400 | 1.6 | 0 |
 
 The name is 3.6rem on every screen. At that size its fourteen characters are
 exactly as wide as the fifty-two characters of the tagline, so the two read as
@@ -120,24 +120,29 @@ screens.
 
 ### Address
 
-- **Structure:** a list with one item: an `a` followed by a `role="status"`
-  span. More links become more list items.
+- **Structure:** a list with one item: an `a`, which the script turns into a
+  button, followed by a `role="status"` span and a hint that reads "copy".
+  More links become more list items.
 - **How it is written:** against address harvesters, the markup holds neither
   a link target nor the address in one piece. The text carries a decoy piece,
   which the stylesheet hides, so a program that reads the markup finds an
   address under a reserved domain, where nobody receives mail. A visitor, a
   screen reader and a copy all get the real address. The script reads the
-  address as it is shown and sets the `mailto:` target. `index.html`,
-  `src/style.css` and `src/email.ts` each hold a part of this: change them
-  together. No file spells the address in one piece, this one included.
+  address as it is shown. `index.html`, `src/style.css` and `src/email.ts`
+  each hold a part of this: change them together. No file spells the address
+  in one piece, this one included.
 - **States:** default (accent, underline at 45% strength); hover (full-strength
   underline); active (text colour, no transition); focus-visible (2 px accent
-  outline, offset 0.3rem).
-- **Behaviour:** using the link copies the address and does nothing else; the
+  outline, offset 0.3rem). On hover and on keyboard focus the word "copy"
+  stands beside the address, in the place where "copied" follows. The script
+  shows it, for a mouse only: on a touch screen a tap would leave it standing.
+- **Behaviour:** using the address copies it and does nothing else; the
   status then reads "copied" for 1.8 s. It does not open the mail client: a
   visitor who only wants the address should not have an application start on
-  them. If the browser cannot copy, the address is selected instead, ready to
-  copy by hand. Without script the address is plain text, not a link.
+  them. For the same reason it is a button and not a link: a browser shows a
+  link's target on hover, and a `mailto:` there promises that application.
+  If the browser cannot copy, the address is selected instead, ready to copy
+  by hand. Without script the address is plain text, not a link.
 - **Hit area:** a pseudo-element extends it to 187 x 44 px without changing
   the text or the focus ring.
 
@@ -182,10 +187,10 @@ behind the name and falls off around it.
 | Contrast (1.4.3, 1.4.11) | Pass. See the table in Colour; the focus ring uses the accent. |
 | Focus visible (2.4.7, 2.4.11) | Pass. One control, a 2 px ring, nothing can cover it. |
 | Target size (2.5.8) | Pass. The address has a 187 x 44 px hit area. |
-| Keyboard (2.1.1, 2.1.2) | Pass. Tab reaches the address, Enter uses it, nothing traps focus. |
+| Keyboard (2.1.1, 2.1.2) | Pass. Tab reaches the address, Enter or Space uses it, nothing traps focus. |
 | Reflow and text spacing (1.4.10, 1.4.12) | Pass. No sideways scroll at 320 px, with or without the spacing overrides, and nothing clips with them. Between 33rem and 40rem wide, the one-line card widened by those overrides scrolls sideways. |
 | Dragging, authentication, help, entry | Not applicable. |
-| Name and role | The name is an `h1`, the canvas is `aria-hidden`, the copy confirmation is a `status`. |
+| Name and role | The name is an `h1`, the canvas is `aria-hidden`, the address is a button described as "copy", the copy confirmation is a `status`. |
 | Motion | Honours reduced motion; nothing flashes. |
 
 Accepted debt:
